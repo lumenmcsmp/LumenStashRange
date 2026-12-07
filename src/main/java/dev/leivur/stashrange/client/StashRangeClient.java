@@ -2,7 +2,6 @@ package dev.leivur.stashrange.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.leivur.stashrange.StashRange;
-import dev.leivur.stashrange.client.gui.StashPanelScreen;
 import dev.leivur.stashrange.logic.StashService;
 import dev.leivur.stashrange.mixin.AbstractContainerScreenAccessor;
 import dev.leivur.stashrange.net.StashInfo;
@@ -125,7 +124,7 @@ public class StashRangeClient implements ClientModInitializer {
                     Component.translatable("stashrange.need_leivurui"));
             return;
         }
-        client.setScreenAndShow(new StashPanelScreen(from));
+        LibGate.openPanel(client, from);
     }
 
     private static SpriteIconButton iconButton(String sprite, Component tooltip, Button.OnPress action) {

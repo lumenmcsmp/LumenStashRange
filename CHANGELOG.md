@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.3
+- Fix: the client crashed on startup without LeivurUI installed (the panel screen was constructed straight from the client class). LeivurUI is optional again, as documented. No change for players who have it. The server side is unchanged.
+
 ## 0.6.2
 - Network channel ids now end in `_v2`. Clients on an older jar no longer share a channel with the server, so the mod stays inactive for them instead of causing a decode error. Client and server must both be 0.6.2.
 

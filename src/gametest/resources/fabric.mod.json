@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "stashrange-gametest",
+  "id": "lumenstashrange-gametest",
   "version": "1.0.0",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.leivur.stashrange.gametest.ServerStressTest"]
+    "main": ["dev.lumenmc.stashrange.gametest.ServerStressTest"]
   },
-  "depends": {"stashrange": "*"}
+  "depends": {"lumenstashrange": "*"}
 }

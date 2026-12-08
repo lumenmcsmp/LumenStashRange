@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "stashrange",
+  "id": "lumenstashrange",
   "version": "${version}",
-  "name": "StashRange",
+  "name": "LumenStashRange",
   "description": "Terraria-style quick stack and restock: one keypress, the server moves items between you and chests in a big radius. No menus, no per-chest round trips.\n\nReport issues to: https://github.com/lumenmcsmp/StashRange/issues",
   "authors": [
     "LumenMC"
@@ -16,13 +16,13 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "dev.leivur.stashrange.StashRange"
+      "dev.lumenmc.stashrange.LumenStashRange"
     ],
     "client": [
-      "dev.leivur.stashrange.client.StashRangeClient"
+      "dev.lumenmc.stashrange.client.LumenStashRangeClient"
     ],
     "modmenu": [
-      "dev.leivur.stashrange.client.ModMenuIntegration"
+      "dev.lumenmc.stashrange.client.ModMenuIntegration"
     ]
   },
   "depends": {
@@ -32,13 +32,13 @@
     "fabric-api": "*"
   },
   "recommends": {
-    "leivurui": ">=0.2.0"
+    "lumenui": ">=0.3.0"
   },
   "suggests": {
     "modmenu": "*"
   },
   "mixins": [
-    "stashrange.mixins.json"
+    "lumenstashrange.mixins.json"
   ],
-  "icon": "assets/stashrange/icon.png"
+  "icon": "assets/lumenstashrange/icon.png"
 }

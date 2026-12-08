@@ -1,0 +1,67 @@
+package dev.lumenmc.stashrange.command;
+
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import dev.lumenmc.stashrange.LumenStashRange;
+import dev.lumenmc.stashrange.data.ConfigEditor;
+import dev.lumenmc.stashrange.data.StashConfig;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
+
+/** /stashrange reload | show | get <option> | set <option> <value>, for operators (permission level 2). */
+public final class StashCommands {
+    private StashCommands() {
+    }
+
+    public static LiteralArgumentBuilder<CommandSourceStack> build() {
+        return Commands.literal("stashrange")
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("reload").executes(ctx -> {
+                    StashConfig.load();
+                    LumenStashRange.broadcastInfo(ctx.getSource().getServer());
+                    ctx.getSource().sendSuccess(() -> Component.literal("LumenStashRange config reloaded."), true);
+                    return 1;
+                }))
+                .then(Commands.literal("show").executes(ctx -> {
+                    StashConfig cfg = StashConfig.get();
+                    for (String name : ConfigEditor.options(StashConfig.class)) {
+                        String line = name + " = " + ConfigEditor.get(cfg, name);
+                        ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+                    }
+                    return 1;
+                }))
+                .then(Commands.literal("get")
+                        .then(Commands.argument("option", StringArgumentType.word())
+                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(ConfigEditor.options(StashConfig.class), b))
+                                .executes(ctx -> {
+                                    String name = StringArgumentType.getString(ctx, "option");
+                                    String value = ConfigEditor.get(StashConfig.get(), name);
+                                    if (value == null) {
+                                        ctx.getSource().sendFailure(Component.literal("Unknown option '" + name + "'."));
+                                        return 0;
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.literal(name + " = " + value), false);
+                                    return 1;
+                                })))
+                .then(Commands.literal("set")
+                        .then(Commands.argument("option", StringArgumentType.word())
+                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(ConfigEditor.options(StashConfig.class), b))
+                                .then(Commands.argument("value", StringArgumentType.greedyString())
+                                        .executes(ctx -> {
+                                            StashConfig cfg = StashConfig.get();
+                                            ConfigEditor.Result r = ConfigEditor.set(cfg, StringArgumentType.getString(ctx, "option"),
+                                                    StringArgumentType.getString(ctx, "value"));
+                                            if (!r.ok()) {
+                                                ctx.getSource().sendFailure(Component.literal(r.message()));
+                                                return 0;
+                                            }
+                                            cfg.clamp();
+                                            StashConfig.save();
+                                            LumenStashRange.broadcastInfo(ctx.getSource().getServer());
+                                            ctx.getSource().sendSuccess(() -> Component.literal("Saved: " + r.message()), true);
+                                            return 1;
+                                        }))));
+    }
+}

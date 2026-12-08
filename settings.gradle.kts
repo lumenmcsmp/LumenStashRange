@@ -7,4 +7,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "StashRange"
+rootProject.name = "LumenStashRange"

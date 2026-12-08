@@ -5,7 +5,7 @@ plugins {
 
 group = "dev.leivur"
 version = "${property("mod.version")}+${property("deps.minecraft")}"
-base.archivesName = "stashrange"
+base.archivesName = "lumenstashrange"
 
 repositories {
     mavenCentral()
@@ -19,9 +19,9 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
     implementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
     compileOnly("com.terraformersmc:modmenu:${property("deps.modmenu")}")
-    // LeivurUI: shared GUI library (client only). Release jar in libs/, not committed; see README.
-    compileOnly(files("libs/leivurui-${property("deps.leivurui")}+${property("deps.minecraft")}.jar"))
-    localRuntime(files("libs/leivurui-${property("deps.leivurui")}+${property("deps.minecraft")}.jar"))
+    // LumenUI: shared GUI library (client only). Release jar in libs/, not committed; see README.
+    compileOnly(files("libs/lumenui-${property("deps.lumenui")}+${property("deps.minecraft")}.jar"))
+    localRuntime(files("libs/lumenui-${property("deps.lumenui")}+${property("deps.minecraft")}.jar"))
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -32,7 +32,7 @@ tasks.test { useJUnitPlatform() }
 fabricApi {
     configureTests {
         createSourceSet = true
-        modId = "stashrange-gametest"
+        modId = "lumenstashrange-gametest"
         enableGameTests = false
         enableClientGameTests = false
         eula = true
@@ -59,7 +59,7 @@ loom {
             name = "Server stress test"
             runDir = "build/servertest-run"
             source(sourceSets["gametest"])
-            property("stashrange.servertest", "true")
+            property("lumenstashrange.servertest", "true")
             ideConfigGenerated(false)
         }
     }

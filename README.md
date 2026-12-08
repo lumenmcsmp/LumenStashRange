@@ -1,6 +1,6 @@
-# StashRange
+# LumenStashRange
 
-![StashRange](docs/thumbnail.png)
+![LumenStashRange](docs/thumbnail.png)
 
 **Report issues to:** https://github.com/lumenmcsmp/StashRange/issues
 
@@ -11,12 +11,12 @@ One keypress sends one packet. The server moves items between your inventory and
 - **Quick stack** (`V`): moves items you carry into containers that already hold that item type. Nearest container first.
 - **Restock** (`B`): brings items from nearby containers into your inventory. What exactly depends on the server's `restockMode`: `TOP_UP` only completes stacks you already carry, `FILL` (default) also brings new stacks of items you carry or just stashed (so Quick stack then Restock gives them back), `TAKE_ALL` brings everything that fits. New stacks go to free main-inventory slots, never the hotbar (unless `restockFillHotbar`) or armor.
 - **Shulker boxes** (server option `shulkerExtract`, on by default; works with Easy Shulker Boxes): during a Quick stack, your loose items go into a container shulker that already holds them, before any loose stack. Shulkers are never emptied by a Quick stack. Shulkers completely full of one item are left alone (`shulkerSkipUniformFull`).
-- **Unload button** (moved here from ChestToShulker): with a chest, double chest or barrel open, a button to the left of the window empties up to 2 full shulker boxes of your inventory into it. What does not fit stays in its shulker. Respects locked slots and the item blacklist. Hidden by default with LeivurUI (turn it on in LeivurUI, "Screen buttons"); always shown without it.
+- **Unload button** (moved here from ChestToShulker): with a chest, double chest or barrel open, a button to the left of the window empties up to 2 full shulker boxes of your inventory into it. What does not fit stays in its shulker. Respects locked slots and the item blacklist. Hidden by default with LumenUI (turn it on in LumenUI, "Screen buttons"); always shown without it.
 - **Works without the client mod** via `/quickstack` and `/restock`.
 - **Alt+click** a slot in your inventory to lock it (red overlay); locked slots are never stacked. Hotbar is never stacked by default.
 - Flying-item particles and a pickup sound show where items went (client mod only).
 
-**Recommends [LeivurUI](https://github.com/lumenmcsmp/LeivurUI) 0.1.9 or newer** (shared GUI library) on the client for the settings screen and panel. Not needed on a server; without it the mod still works and just skips the GUI. To build from source, put `leivurui-<version>+26.3.jar` (built from the LeivurUI repo) in `libs/`.
+**Recommends [LumenUI](https://github.com/lumenmcsmp/LumenUI) 0.1.9 or newer** (shared GUI library) on the client for the settings screen and panel. Not needed on a server; without it the mod still works and just skips the GUI. To build from source, put `lumenui-<version>+26.3.jar` (built from the LumenUI repo) in `libs/`.
 
 ## Interface (client mod)
 - **Inventory buttons**: three icon buttons to the left of the inventory window (Quick stack, Restock, Panel). Tooltips show the key and the server's range. They follow the window when the recipe book opens.
@@ -26,9 +26,9 @@ One keypress sends one packet. The server moves items between your inventory and
 Skipped on purpose: chests with an unopened loot table, locked/blocked containers, spawn-protected areas, furnaces/hoppers/etc. (only the block entity ids in `containerTypes` count).
 
 ## Config
-- Server: `config/stashrange.json`: `enabled`, `range`, `maxRange`, `cooldownTicks`, `stackHotbar`, `shulkerExtract`, `shulkerSkipUniformFull`, `restockMode`, `restockKeepFreeSlots`, `restockFillHotbar`, `showMessages`, `disabledDimensions`, `containerTypes`, `blacklist`, `commands`.
+- Server: `config/lumenstashrange.json`: `enabled`, `range`, `maxRange`, `cooldownTicks`, `stackHotbar`, `shulkerExtract`, `shulkerSkipUniformFull`, `restockMode`, `restockKeepFreeSlots`, `restockFillHotbar`, `showMessages`, `disabledDimensions`, `containerTypes`, `blacklist`, `commands`.
 - Operators (permission level 2) can change it in game without restarting: `/stashrange show`, `/stashrange get <option>`, `/stashrange set <option> <value>` (saved to the file; lists are comma separated, `none` clears) and `/stashrange reload` (re-reads the file). Connected clients get the new limits right away.
-- Client: `config/stashrange-client.json` (`lockedSlots`, `animation`, `sound`).
+- Client: `config/lumenstashrange-client.json` (`lockedSlots`, `animation`, `sound`).
 
 ## Development
 - `./gradlew build` (includes unit tests for the layout and lock-grid logic)

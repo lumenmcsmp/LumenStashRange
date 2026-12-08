@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+- Renamed from StashRange to LumenStashRange. Mod id is now `lumenstashrange` and the jar `lumenstashrange-<version>+26.3.jar`. Remove the old `stashrange` jar. Client and server must both be 0.7.0: network channels moved to the `lumenstashrange` namespace, so older clients stay inactive.
+- Config files are now `config/lumenstashrange.json` and `config/lumenstashrange-client.json`. On first start the old file is copied once (the old one is kept).
+- The `/stashrange` command keeps its name.
+- Needs LumenUI 0.3.0 (renamed from LeivurUI) for the panel and screen-button settings. Saved positions of the screen buttons are lost once (the button ids changed with the mod id); keybinds under Controls are rebound to defaults too.
+
 ## 0.6.3
 - Fix: the client crashed on startup without LeivurUI installed (the panel screen was constructed straight from the client class). LeivurUI is optional again, as documented. No change for players who have it. The server side is unchanged.
 

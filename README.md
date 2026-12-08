@@ -2,7 +2,7 @@
 
 ![LumenStashRange](docs/thumbnail.png)
 
-**Report issues to:** https://github.com/lumenmcsmp/StashRange/issues
+**Report issues to:** https://github.com/lumenmcsmp/LumenStashRange/issues
 
 Terraria-style **quick stack** and **restock** for Fabric (Minecraft 26.3, Java 25).
 

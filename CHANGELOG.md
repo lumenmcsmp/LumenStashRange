@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.3
+- Fix: Restock no longer brings new stacks into locked slots that are empty.
+- Fix: players without the client mod saw raw translation keys (e.g. `lumenstashrange.stacked`); messages now carry an English or Spanish fallback.
+- Fix: `/stashrange set commands false` (or true) now applies at once, without a restart.
+- Fix: a broken server config is never written over: `/stashrange reload` reports the failure and `/stashrange set` is refused until it is fixed. An unknown `restockMode` name counts as broken (it used to be silently rewritten as `FILL`).
+- Fix: a broken client config is copied to `lumenstashrange-client.json.broken` before it can be replaced.
+- Fix: if furnaces or other sided containers are added to `containerTypes`, Restock only takes what a hopper below could take (never the item being smelted).
+
 ## 0.7.2
 - Keybinds are now unbound by default; assign them in Controls.
 

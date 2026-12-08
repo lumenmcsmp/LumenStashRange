@@ -1,6 +1,8 @@
 package dev.lumenmc.stashrange.logic;
 
+import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
@@ -16,6 +18,20 @@ import java.util.function.Predicate;
  */
 public final class StashOps {
     private StashOps() {}
+
+    /**
+     * Whether vanilla lets something take {@code stack} out of {@code slot}: the container's own {@code canTakeItem} rule and,
+     * for sided containers (furnace, brewing stand...), the same rule a hopper below it uses. Plain chests and barrels allow all.
+     */
+    public static boolean canTake(Container from, int slot, ItemStack stack, Container into) {
+        if (!from.canTakeItem(into, slot, stack)) return false;
+        if (from instanceof WorldlyContainer w) {
+            boolean exposed = false;
+            for (int s : w.getSlotsForFace(Direction.DOWN)) if (s == slot) exposed = true;
+            return exposed && w.canTakeItemThroughFace(slot, stack, Direction.DOWN);
+        }
+        return true;
+    }
 
     /** Item types currently present in {@code container}. */
     public static Set<Item> itemTypes(Container container) {
@@ -74,7 +90,7 @@ public final class StashOps {
         int moved = 0;
         for (int j = 0; j < from.getContainerSize(); j++) {
             ItemStack src = from.getItem(j);
-            if (src.isEmpty() || !wanted.test(src)) continue;
+            if (src.isEmpty() || !wanted.test(src) || !canTake(from, j, src, dest)) continue;
             for (int i = 0; i < dest.getContainerSize() && !src.isEmpty(); i++) {
                 if (!destSlots.test(i)) continue;
                 ItemStack d = dest.getItem(i);
@@ -113,7 +129,7 @@ public final class StashOps {
             if (want.isEmpty() || !want.isStackable() || !allowed.test(want)) continue;
             for (int j = 0; j < from.getContainerSize() && want.getCount() < want.getMaxStackSize(); j++) {
                 ItemStack src = from.getItem(j);
-                if (src.isEmpty() || !ItemStack.isSameItemSameComponents(want, src)) continue;
+                if (src.isEmpty() || !ItemStack.isSameItemSameComponents(want, src) || !canTake(from, j, src, dest)) continue;
                 int take = Math.min(src.getCount(), want.getMaxStackSize() - want.getCount());
                 if (take <= 0) continue;
                 src.shrink(take);

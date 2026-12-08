@@ -36,13 +36,24 @@ public final class ClientConfig {
 
     public static void load() {
         dev.lumenmc.stashrange.data.ConfigMigration.migrate(file().getParent(), "stashrange-client.json", "lumenstashrange-client.json");
+        loadFile(file());
+    }
+
+    /** {@link #load()} for an explicit file (tests). A broken file is copied aside, because the next save replaces it. */
+    public static void loadFile(Path file) {
         try {
-            if (Files.exists(file())) {
-                ClientConfig read = GSON.fromJson(Files.readString(file()), ClientConfig.class);
+            if (Files.exists(file)) {
+                ClientConfig read = GSON.fromJson(Files.readString(file), ClientConfig.class);
                 if (read != null && read.lockedSlots != null) instance = read;
             }
         } catch (IOException | RuntimeException e) {
-            LumenStashRange.LOGGER.error("Could not read {}, using defaults", file(), e);
+            Path backup = file.resolveSibling(file.getFileName() + ".broken");
+            LumenStashRange.LOGGER.error("Could not read {}, using defaults; a copy is kept at {}", file, backup, e);
+            try {
+                Files.copy(file, backup, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException copy) {
+                LumenStashRange.LOGGER.error("Could not back up {}", file, copy);
+            }
         }
     }
 

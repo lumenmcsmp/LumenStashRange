@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Server-side settings at config/lumenstashrange.json. Clients can never exceed these. Edit in game with /lumenstashrange. */
+/** Server-side settings at config/lumenstashrange.json. Clients can never exceed these. Edit in game with /stashrange. */
 public final class StashConfig {
     /** What the Restock action brings into your inventory. */
     public enum RestockMode {
@@ -66,30 +66,58 @@ public final class StashConfig {
         return FabricLoader.getInstance().getConfigDir().resolve("lumenstashrange.json");
     }
 
-    /** Reads the file (keeping defaults for anything missing), fixes bad values and writes it back. */
-    public static void load() {
+    private static boolean broken;
+
+    /** True while the file on disk could not be read: it must not be written over. */
+    public static boolean fileBroken() {
+        return broken;
+    }
+
+    /** Reads the file (keeping defaults for anything missing), fixes bad values and writes it back. False if it is broken. */
+    public static boolean load() {
         Path file = file();
         ConfigMigration.migrate(file.getParent(), "stashrange.json", "lumenstashrange.json");
+        return loadFile(file);
+    }
+
+    /** {@link #load()} for an explicit file (tests). */
+    public static boolean loadFile(Path file) {
+        broken = false;
         try {
             if (Files.exists(file)) {
                 StashConfig read = GSON.fromJson(Files.readString(file), StashConfig.class);
-                if (read != null) instance = read;
+                if (read != null) {
+                    instance = read;
+                    if (read.restockMode == null) {
+                        // Gson turns an unknown enum name into null; writing the file back would erase what the admin typed.
+                        LumenStashRange.LOGGER.error("{}: unknown restockMode (use TOP_UP, FILL or TAKE_ALL); using FILL and NOT rewriting the file", file);
+                        instance.clamp();
+                        broken = true;
+                        return false;
+                    }
+                }
             }
         } catch (IOException | RuntimeException e) {
             // Do not write over a file the admin may be half way through editing.
             LumenStashRange.LOGGER.error("Could not read {}, keeping the previous settings and NOT rewriting the file", file, e);
             instance.clamp();
-            return;
+            broken = true;
+            return false;
         }
         instance.clamp();
-        save();
+        save(file);
+        return true;
     }
 
     public static void save() {
+        save(file());
+    }
+
+    private static void save(Path file) {
         try {
-            Files.writeString(file(), GSON.toJson(instance));
+            Files.writeString(file, GSON.toJson(instance));
         } catch (IOException e) {
-            LumenStashRange.LOGGER.error("Could not write {}", file(), e);
+            LumenStashRange.LOGGER.error("Could not write {}", file, e);
         }
     }
 

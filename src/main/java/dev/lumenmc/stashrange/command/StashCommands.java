@@ -19,7 +19,10 @@ public final class StashCommands {
         return Commands.literal("stashrange")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("reload").executes(ctx -> {
-                    StashConfig.load();
+                    if (!StashConfig.load()) {
+                        ctx.getSource().sendFailure(Component.literal("config/lumenstashrange.json is broken (see the log); it was not touched."));
+                        return 0;
+                    }
                     LumenStashRange.broadcastInfo(ctx.getSource().getServer());
                     ctx.getSource().sendSuccess(() -> Component.literal("LumenStashRange config reloaded."), true);
                     return 1;
@@ -50,6 +53,11 @@ public final class StashCommands {
                                 .suggests((ctx, b) -> SharedSuggestionProvider.suggest(ConfigEditor.options(StashConfig.class), b))
                                 .then(Commands.argument("value", StringArgumentType.greedyString())
                                         .executes(ctx -> {
+                                            if (StashConfig.fileBroken()) {
+                                                ctx.getSource().sendFailure(Component.literal(
+                                                        "config/lumenstashrange.json is broken: fix it and run /stashrange reload first."));
+                                                return 0;
+                                            }
                                             StashConfig cfg = StashConfig.get();
                                             ConfigEditor.Result r = ConfigEditor.set(cfg, StringArgumentType.getString(ctx, "option"),
                                                     StringArgumentType.getString(ctx, "value"));

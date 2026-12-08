@@ -243,8 +243,59 @@ public class ServerStressTest implements ModInitializer {
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "stashrange set restockMode fill");
         cfg.range = oldRange;
         StashConfig.save();
+        lockedStaysEmpty();
+        commandsSwitch();
+        brokenConfigIsKept();
         inv.clearContent();
         stage = 4;
+    }
+
+    /** A locked empty slot is reserved: Restock must not bring a new stack into it. */
+    private void lockedStaysEmpty() {
+        StashConfig cfg = StashConfig.get();
+        var inv = player.getInventory();
+        cfg.restockMode = StashConfig.RestockMode.TAKE_ALL;
+        cfg.restockFillHotbar = true;
+        inv.clearContent();
+        Map<String, Long> snap = count();
+        StashResult r = LumenStashRange.handle(player, StashService.RESTOCK, 1L << 0 | 1L << 9 | 1L << 20, "");
+        check(r.itemsMoved() > 0, "lockedStaysEmpty: nothing moved");
+        for (int i : new int[]{0, 9, 20}) check(inv.getItem(i).isEmpty(), "restock filled locked empty slot " + i);
+        check(count().equals(snap), "lockedStaysEmpty: items not conserved");
+        cfg.restockMode = StashConfig.RestockMode.FILL;
+        cfg.restockFillHotbar = false;
+    }
+
+    private boolean usable(String command) {
+        var node = server.getCommands().getDispatcher().getRoot().getChild(command);
+        return node != null && node.canUse(server.createCommandSourceStack());
+    }
+
+    private void run(String command) {
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+    }
+
+    private void commandsSwitch() {
+        run("stashrange set commands false");
+        check(!usable("quickstack") && !usable("restock"), "commands=false left /quickstack or /restock usable");
+        run("stashrange set commands true");
+        check(usable("quickstack") && usable("restock"), "commands=true did not bring the commands back");
+    }
+
+    private void brokenConfigIsKept() {
+        var file = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("lumenstashrange.json");
+        try {
+            String good = java.nio.file.Files.readString(file);
+            java.nio.file.Files.writeString(file, "{ \"range\": ");
+            run("stashrange reload");
+            run("stashrange set range 20");
+            check(java.nio.file.Files.readString(file).equals("{ \"range\": "), "a broken config was written over");
+            java.nio.file.Files.writeString(file, good);
+            run("stashrange reload");
+            StashConfig.get().cooldownTicks = 0;
+        } catch (java.io.IOException e) {
+            fail("brokenConfigIsKept: " + e);
+        }
     }
 
     private long countInv(Item item) {

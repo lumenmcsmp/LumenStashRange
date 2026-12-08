@@ -47,12 +47,12 @@ public class LumenStashRange implements ModInitializer {
 
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) -> {
             dispatcher.register(StashCommands.build());
-            if (!StashConfig.get().commands) return;
-            dispatcher.register(Commands.literal("quickstack").executes(ctx -> {
+            // always registered; the `commands` option is checked live so /stashrange set commands false takes effect at once
+            dispatcher.register(Commands.literal("quickstack").requires(src -> StashConfig.get().commands).executes(ctx -> {
                 handle(ctx.getSource().getPlayerOrException(), StashService.STACK, 0L, "");
                 return Command.SINGLE_SUCCESS;
             }));
-            dispatcher.register(Commands.literal("restock").executes(ctx -> {
+            dispatcher.register(Commands.literal("restock").requires(src -> StashConfig.get().commands).executes(ctx -> {
                 handle(ctx.getSource().getPlayerOrException(), StashService.RESTOCK, 0L, "");
                 return Command.SINGLE_SUCCESS;
             }));
@@ -68,7 +68,10 @@ public class LumenStashRange implements ModInitializer {
 
     /** Sends the current limits to every online client with the mod (after a config change). */
     public static void broadcastInfo(net.minecraft.server.MinecraftServer server) {
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) sendInfo(p);
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            sendInfo(p);
+            server.getCommands().sendCommands(p); // /quickstack and /restock appear or vanish with the `commands` option
+        }
     }
 
     /** Validates, runs the job, answers with a packet (if the client has the mod) and an action bar line. */
@@ -94,7 +97,7 @@ public class LumenStashRange implements ModInitializer {
         StashResult result = StashService.run(player, mode, lockedMask, itemId == null ? "" : itemId);
         if (ServerPlayNetworking.canSend(player, StashResult.TYPE)) ServerPlayNetworking.send(player, result);
         if (cfg.showMessages) {
-            player.sendSystemMessage(Component.translatable(result.messageKey(), result.messageArgs()), true);
+            player.sendSystemMessage(text(player, result.messageKey(), result.messageArgs()), true);
         }
         return result;
     }
@@ -127,13 +130,17 @@ public class LumenStashRange implements ModInitializer {
                 s -> !cfg.blacklist.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString()));
         menu.broadcastChanges();
         player.sendSystemMessage(switch (r.status()) {
-            case NO_SHULKERS -> Component.translatable("lumenstashrange.unload.no_shulkers");
-            case CHEST_FULL -> Component.translatable("lumenstashrange.unload.chest_full");
-            case OK -> Component.translatable("lumenstashrange.unload.done", r.moved(), r.shulkers());
+            case NO_SHULKERS -> text(player, "lumenstashrange.unload.no_shulkers");
+            case CHEST_FULL -> text(player, "lumenstashrange.unload.chest_full");
+            case OK -> text(player, "lumenstashrange.unload.done", r.moved(), r.shulkers());
         }, true);
     }
 
+    private static Component text(ServerPlayer player, String key, Object... args) {
+        return Lang.text(player.clientInformation().language(), key, args);
+    }
+
     private static void tell(ServerPlayer player, String key) {
-        if (StashConfig.get().showMessages) player.sendSystemMessage(Component.translatable(key), true);
+        if (StashConfig.get().showMessages) player.sendSystemMessage(text(player, key), true);
     }
 }

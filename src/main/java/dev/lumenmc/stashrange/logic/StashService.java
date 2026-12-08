@@ -79,7 +79,7 @@ public final class StashService {
             }
             if (!movedTypes.isEmpty()) STASHED.computeIfAbsent(player.getUUID(), k -> new HashSet<>()).addAll(movedTypes);
         } else {
-            moved = restock(player, inv, sources, cfg, allowed, touchedSet);
+            moved = restock(player, inv, sources, cfg, allowed, touchedSet, lockedMask);
         }
         if (moved > 0) player.containerMenu.broadcastChanges();
         List<BlockPos> touched = new ArrayList<>(touchedSet);
@@ -92,7 +92,7 @@ public final class StashService {
      * new stacks into free slots: FILL only for item types you carry or just stashed, TAKE_ALL for everything.
      */
     private static int restock(ServerPlayer player, Inventory inv, List<Source> sources, StashConfig cfg,
-                               Predicate<ItemStack> allowed, Set<BlockPos> touched) {
+                               Predicate<ItemStack> allowed, Set<BlockPos> touched, long lockedMask) {
         IntPredicate topUpSlots = i -> i < 36 || i == OFFHAND;
         int moved = 0;
         for (Source src : sources) {
@@ -111,7 +111,9 @@ public final class StashService {
             if (!inv.getItem(OFFHAND).isEmpty()) types.add(inv.getItem(OFFHAND).getItem());
             wanted = s -> types.contains(s.getItem()) && allowed.test(s);
         }
-        IntPredicate newSlots = i -> i >= 9 && i < 36 || (cfg.restockFillHotbar && Inventory.isHotbarSlot(i));
+        // a locked slot is reserved: new stacks are never brought into it, even when it is empty
+        IntPredicate newSlots = i -> (i >= 9 && i < 36 || (cfg.restockFillHotbar && Inventory.isHotbarSlot(i)))
+                && (lockedMask & (1L << i)) == 0;
         for (Source src : sources) {
             int n = StashOps.pull(inv, newSlots, src.container(), wanted, cfg.restockKeepFreeSlots);
             if (n > 0) {

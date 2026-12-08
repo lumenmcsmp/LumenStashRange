@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
@@ -40,7 +39,7 @@ public final class StashService {
     private StashService() {}
 
     /** Item types each player moved with their last quick stack, so Restock (FILL) can bring them back. */
-    private static final Map<UUID, Set<Item>> STASHED = new HashMap<>();
+    private static final Map<UUID, Set<Kind>> STASHED = new HashMap<>();
 
     /** Drops the memory of a player who left. */
     public static void forget(UUID player) {
@@ -57,7 +56,7 @@ public final class StashService {
 
         Predicate<ItemStack> allowed = s -> {
             String id = BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
-            return (itemId.isEmpty() || itemId.equals(id)) && !cfg.blacklist.contains(id);
+            return (itemId.isEmpty() || itemId.equals(id)) && !cfg.blacklist.contains(id) && !Kind.isBackpack(s);
         };
         int moved = 0;
         Set<BlockPos> touchedSet = new LinkedHashSet<>();
@@ -65,7 +64,7 @@ public final class StashService {
             IntPredicate stackSlots = i -> i < 36
                     && (cfg.stackHotbar || !Inventory.isHotbarSlot(i))
                     && (lockedMask & (1L << i)) == 0;
-            Set<Item> movedTypes = new HashSet<>();
+            Set<Kind> movedTypes = new HashSet<>();
             for (Source src : sources) {
                 // shulkers first: items that a container shulker already holds stay inside shulkers
                 int n = 0;
@@ -106,10 +105,10 @@ public final class StashService {
 
         Predicate<ItemStack> wanted = allowed;
         if (cfg.restockMode == StashConfig.RestockMode.FILL) {
-            Set<Item> types = new HashSet<>(STASHED.getOrDefault(player.getUUID(), Set.of()));
-            for (int i = 0; i < 36; i++) if (!inv.getItem(i).isEmpty()) types.add(inv.getItem(i).getItem());
-            if (!inv.getItem(OFFHAND).isEmpty()) types.add(inv.getItem(OFFHAND).getItem());
-            wanted = s -> types.contains(s.getItem()) && allowed.test(s);
+            Set<Kind> types = new HashSet<>(STASHED.getOrDefault(player.getUUID(), Set.of()));
+            for (int i = 0; i < 36; i++) if (!inv.getItem(i).isEmpty()) types.add(Kind.of(inv.getItem(i)));
+            if (!inv.getItem(OFFHAND).isEmpty()) types.add(Kind.of(inv.getItem(OFFHAND)));
+            wanted = s -> types.contains(Kind.of(s)) && allowed.test(s);
         }
         // a locked slot is reserved: new stacks are never brought into it, even when it is empty
         IntPredicate newSlots = i -> (i >= 9 && i < 36 || (cfg.restockFillHotbar && Inventory.isHotbarSlot(i)))

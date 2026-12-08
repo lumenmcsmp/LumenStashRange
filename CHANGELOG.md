@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.4
+- Fix: LumenBackpacks backpacks are never moved by Quick stack, Restock or Unload (to the game they are chests, so they could be stashed with plain chests).
+- Fix: LumenBackpacks power items and LumenMirror items (magic mirror, place marker) are their own item type: they no longer move, or attract items, just because the vanilla base item matches. Neither mod is required.
+
 ## 0.7.3
 - Fix: Restock no longer brings new stacks into locked slots that are empty.
 - Fix: players without the client mod saw raw translation keys (e.g. `lumenstashrange.stacked`); messages now carry an English or Spanish fallback.

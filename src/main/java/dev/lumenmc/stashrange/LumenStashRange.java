@@ -127,7 +127,8 @@ public class LumenStashRange implements ModInitializer {
         COOLDOWN.put(player.getUUID(), now + Math.min(cfg.cooldownTicks, 10));
         ShulkerUnloader.Result r = ShulkerUnloader.unload(player.getInventory(), i -> i < 36 && (lockedMask & (1L << i)) == 0,
                 menu.getContainer(),
-                s -> !cfg.blacklist.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString()));
+                s -> !dev.lumenmc.stashrange.logic.Kind.isBackpack(s)
+                        && !cfg.blacklist.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString()));
         menu.broadcastChanges();
         player.sendSystemMessage(switch (r.status()) {
             case NO_SHULKERS -> text(player, "lumenstashrange.unload.no_shulkers");

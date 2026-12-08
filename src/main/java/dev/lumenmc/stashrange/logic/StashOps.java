@@ -3,7 +3,6 @@ package dev.lumenmc.stashrange.logic;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 
@@ -34,11 +33,11 @@ public final class StashOps {
     }
 
     /** Item types currently present in {@code container}. */
-    public static Set<Item> itemTypes(Container container) {
-        Set<Item> types = new HashSet<>();
+    public static Set<Kind> itemTypes(Container container) {
+        Set<Kind> types = new HashSet<>();
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack s = container.getItem(i);
-            if (!s.isEmpty()) types.add(s.getItem());
+            if (!s.isEmpty()) types.add(Kind.of(s));
         }
         return types;
     }
@@ -55,19 +54,20 @@ public final class StashOps {
 
     /** Same as {@link #stack(Container, IntPredicate, Container, Predicate)}; item types that moved are added to {@code movedTypes}. */
     public static int stack(Container source, IntPredicate sourceSlots, Container target, Predicate<ItemStack> allowed,
-                            Set<Item> movedTypes) {
-        Set<Item> wanted = itemTypes(target);
+                            Set<Kind> movedTypes) {
+        Set<Kind> wanted = itemTypes(target);
         if (wanted.isEmpty()) return 0;
         int moved = 0;
         for (int i = 0; i < source.getContainerSize(); i++) {
             if (!sourceSlots.test(i)) continue;
             ItemStack stack = source.getItem(i);
-            if (stack.isEmpty() || !wanted.contains(stack.getItem()) || !allowed.test(stack)) continue;
+            if (stack.isEmpty() || !wanted.contains(Kind.of(stack)) || !allowed.test(stack)) continue;
+            Kind kind = Kind.of(stack); // read before the move empties the stack
             int before = stack.getCount();
             ItemStack rest = HopperBlockEntity.addItem(null, target, stack, null);
             int done = before - rest.getCount();
             moved += done;
-            if (done > 0 && movedTypes != null) movedTypes.add(stack.getItem());
+            if (done > 0 && movedTypes != null) movedTypes.add(kind);
             source.setItem(i, rest);
         }
         if (moved > 0) {

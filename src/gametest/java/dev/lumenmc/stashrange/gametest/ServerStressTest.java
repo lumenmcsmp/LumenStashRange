@@ -483,7 +483,91 @@ public class ServerStressTest implements ModInitializer {
         check(held(chest.getItem(4), Items.GOLD_INGOT) == 3, "a container shulker was emptied by a quick stack");
         log("shulker stack ok");
         shulkerFuzz(pos);
+        taggedItems();
         stage = 6;
+    }
+
+    private static ItemStack tagged(Item base, String key, String value) {
+        ItemStack s = new ItemStack(base);
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString(key, value);
+        s.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+        s.set(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, 1);
+        return s;
+    }
+
+    /** LumenBackpacks / LumenMirror items are vanilla items with custom_data: never mixed up with the base item. */
+    private void taggedItems() {
+        int x = 3000, z = 3000;
+        level.setChunkForced(x >> 4, z >> 4, true);
+        level.getChunk(x >> 4, z >> 4);
+        BlockPos pos = new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z) + 1, z);
+        level.setBlock(pos, Blocks.CHEST.defaultBlockState(), 2);
+        Container chest = (Container) level.getBlockEntity(pos);
+        player.setPos(x + 0.5, pos.getY(), z + 3.5);
+        var inv = player.getInventory();
+        StashConfig cfg = StashConfig.get();
+        cfg.cooldownTicks = 0;
+        cfg.restockMode = StashConfig.RestockMode.FILL;
+        ItemStack backpack = tagged(Items.CHEST, "lumenbackpacks", "backpack");
+        ItemStack power = tagged(Items.COMPASS, "lumenbackpacks", "power_magnet");
+        ItemStack mirror = tagged(Items.ECHO_SHARD, "lumenmirror", "magic_mirror");
+
+        // stack: base item in the chest does not attract the marked one, and the other way round
+        inv.clearContent();
+        chest.setItem(0, new ItemStack(Items.CHEST, 1));
+        chest.setItem(1, new ItemStack(Items.COMPASS, 1));
+        chest.setItem(2, mirror.copy());
+        inv.setItem(9, backpack.copy());
+        inv.setItem(10, power.copy());
+        inv.setItem(11, new ItemStack(Items.ECHO_SHARD, 5));
+        LumenStashRange.handle(player, StashService.STACK, 0L, "");
+        check(ItemStack.matches(inv.getItem(9), backpack), "a backpack was stacked with plain chests");
+        check(ItemStack.matches(inv.getItem(10), power), "a power item was stacked with plain compasses");
+        check(inv.getItem(11).getCount() == 5, "plain echo shards were stacked with a magic mirror");
+        // same mark still matches; a backpack never moves, even next to another backpack
+        inv.setItem(12, mirror.copy());
+        chest.setItem(3, backpack.copy());
+        LumenStashRange.handle(player, StashService.STACK, 0L, "");
+        check(inv.getItem(12).isEmpty(), "a mirror did not stack with a mirror");
+        check(ItemStack.matches(inv.getItem(9), backpack), "a backpack was stacked with another backpack");
+
+        // restock FILL: carrying marked items does not bring their base items
+        StashService.forget(player.getUUID());
+        chest.clearContent();
+        chest.setItem(0, new ItemStack(Items.CHEST, 3));
+        chest.setItem(1, new ItemStack(Items.COMPASS, 1));
+        chest.setItem(2, new ItemStack(Items.ECHO_SHARD, 4));
+        inv.clearContent();
+        inv.setItem(9, backpack.copy());
+        inv.setItem(10, power.copy());
+        inv.setItem(11, mirror.copy());
+        StashResult r = LumenStashRange.handle(player, StashService.RESTOCK, 0L, "");
+        check(r.itemsMoved() == 0, "restock brought base items because of marked ones: " + r.itemsMoved());
+
+        // TAKE_ALL leaves backpacks where they are
+        cfg.restockMode = StashConfig.RestockMode.TAKE_ALL;
+        chest.clearContent();
+        chest.setItem(0, backpack.copy());
+        inv.clearContent();
+        LumenStashRange.handle(player, StashService.RESTOCK, 0L, "");
+        check(ItemStack.matches(chest.getItem(0), backpack), "TAKE_ALL took a backpack");
+        cfg.restockMode = StashConfig.RestockMode.FILL;
+
+        // unload: a backpack inside a full shulker stays inside
+        ItemStack[] full = new ItemStack[27];
+        java.util.Arrays.fill(full, new ItemStack(Items.STONE, 64));
+        full[0] = backpack.copy();
+        chest.clearContent();
+        inv.clearContent();
+        inv.setItem(9, box(Items.SHULKER_BOX, full));
+        player.containerMenu = net.minecraft.world.inventory.ChestMenu.threeRows(900, inv, chest);
+        LumenStashRange.unload(player, 0L);
+        boolean inChest = false;
+        for (int i = 0; i < chest.getContainerSize(); i++) inChest |= ItemStack.matches(chest.getItem(i), backpack);
+        check(!inChest && held(inv.getItem(9), Items.CHEST) == 1, "unload moved a backpack");
+        check(held(inv.getItem(9), Items.STONE) == 0, "unload did not move the rest");
+        log("tagged items checked");
     }
 
     private static long inner(List<Container> boxes, Container inv) {

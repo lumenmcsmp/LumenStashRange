@@ -62,12 +62,12 @@ public class LumenStashRangeClient implements ClientModInitializer {
         KeyMapping.Category category =
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath(LumenStashRange.MOD_ID, "main"));
         stackKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.lumenstashrange.stack",
-                InputConstants.Type.KEYBOARD, InputConstants.KEY_V, category));
+                InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
         restockKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.lumenstashrange.restock",
-                InputConstants.Type.KEYBOARD, InputConstants.KEY_B, category));
+                InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
 
         panelKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.lumenstashrange.panel",
-                InputConstants.Type.KEYBOARD, InputConstants.KEY_K, category));
+                InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
 
         ClientPlayNetworking.registerGlobalReceiver(StashInfo.TYPE, (payload, context) ->
                 context.client().execute(() -> ClientState.setInfo(payload)));

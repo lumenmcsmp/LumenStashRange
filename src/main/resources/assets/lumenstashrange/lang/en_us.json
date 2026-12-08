@@ -8,7 +8,7 @@
   "lumenstashrange.options.title": "LumenStashRange options",
   "lumenstashrange.options.animation": "Flying items",
   "lumenstashrange.options.clear_locks": "Clear locked slots (%s)",
-  "lumenstashrange.options.help_keys": "Keys: quick stack and restock are in Controls > LumenStashRange (default V and B).",
+  "lumenstashrange.options.help_keys": "Keys: quick stack and restock are in Controls > LumenStashRange (unbound by default; assign them there).",
   "lumenstashrange.options.help_lock": "Alt+click a slot in your inventory to lock it. Locked slots are never stacked.",
   "lumenstashrange.options.help_server": "Range, blacklist and container types are set on the server (config/lumenstashrange.json).",
   "key.lumenstashrange.panel": "Open the LumenStashRange panel",

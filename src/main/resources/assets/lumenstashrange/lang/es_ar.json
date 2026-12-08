@@ -8,7 +8,7 @@
   "lumenstashrange.options.title": "Opciones de LumenStashRange",
   "lumenstashrange.options.animation": "Ítems voladores",
   "lumenstashrange.options.clear_locks": "Borrar slots bloqueados (%s)",
-  "lumenstashrange.options.help_keys": "Teclas: guardar rápido y reponer están en Controles > LumenStashRange (por defecto V y B).",
+  "lumenstashrange.options.help_keys": "Teclas: guardar rápido y reponer están en Controles > LumenStashRange (sin asignar por defecto; asignalas ahí).",
   "lumenstashrange.options.help_lock": "Alt+click en un slot de tu inventario para bloquearlo. Los bloqueados nunca se guardan.",
   "lumenstashrange.options.help_server": "El rango, la lista negra y los contenedores se configuran en el server (config/lumenstashrange.json).",
   "key.lumenstashrange.panel": "Abrir el panel de LumenStashRange",

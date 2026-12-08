@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.2
+- Keybinds are now unbound by default; assign them in Controls.
+
 ## 0.7.1
 - TidyUp lock sharing now looks for LumenTidyUp (`lumentidyup`) first and falls back to the old TidyUp 0.3.x
 

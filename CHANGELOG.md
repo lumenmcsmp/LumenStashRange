@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.1
+- TidyUp lock sharing now looks for LumenTidyUp (`lumentidyup`) first and falls back to the old TidyUp 0.3.x
+
 ## 0.7.0
 - Renamed from StashRange to LumenStashRange. Mod id is now `lumenstashrange` and the jar `lumenstashrange-<version>+26.3.jar`. Remove the old `stashrange` jar. Client and server must both be 0.7.0: network channels moved to the `lumenstashrange` namespace, so older clients stay inactive.
 - Config files are now `config/lumenstashrange.json` and `config/lumenstashrange-client.json`. On first start the old file is copied once (the old one is kept).

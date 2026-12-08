@@ -89,13 +89,22 @@ public final class ClientConfig {
     }
 
     public static boolean tidyUp() {
-        return FabricLoader.getInstance().isModLoaded("tidyup");
+        return FabricLoader.getInstance().isModLoaded("lumentidyup") || FabricLoader.getInstance().isModLoaded("tidyup");
+    }
+
+    /** LumenTidyUp's LockStore, falling back to the old TidyUp 0.3.x class. */
+    private static Class<?> lockStore() throws ClassNotFoundException {
+        try {
+            return Class.forName("dev.lumenmc.tidyup.client.LockStore");
+        } catch (ClassNotFoundException e) {
+            return Class.forName("dev.leivur.tidyup.client.LockStore");
+        }
     }
 
     /** Calls a static method of TidyUp's LockStore by reflection (it is optional). Null when it fails; void methods return TRUE. */
     private static Object tidy(String method, int... args) {
         try {
-            Class<?> c = Class.forName("dev.leivur.tidyup.client.LockStore");
+            Class<?> c = lockStore();
             Object r = args.length == 0 ? c.getMethod(method).invoke(null) : c.getMethod(method, int.class).invoke(null, args[0]);
             return r == null ? Boolean.TRUE : r;
         } catch (ReflectiveOperationException | RuntimeException e) {

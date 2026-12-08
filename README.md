@@ -2,7 +2,7 @@
 
 ![StashRange](docs/thumbnail.png)
 
-**Report issues to:** https://github.com/LeivurGargiulo/StashRange/issues
+**Report issues to:** https://github.com/lumenmcsmp/StashRange/issues
 
 Terraria-style **quick stack** and **restock** for Fabric (Minecraft 26.3, Java 25).
 
@@ -16,7 +16,7 @@ One keypress sends one packet. The server moves items between your inventory and
 - **Alt+click** a slot in your inventory to lock it (red overlay); locked slots are never stacked. Hotbar is never stacked by default.
 - Flying-item particles and a pickup sound show where items went (client mod only).
 
-**Recommends [LeivurUI](https://github.com/LeivurGargiulo/LeivurUI) 0.1.9 or newer** (shared GUI library) on the client for the settings screen and panel. Not needed on a server; without it the mod still works and just skips the GUI. To build from source, put `leivurui-<version>+26.3.jar` (built from the LeivurUI repo) in `libs/`.
+**Recommends [LeivurUI](https://github.com/lumenmcsmp/LeivurUI) 0.1.9 or newer** (shared GUI library) on the client for the settings screen and panel. Not needed on a server; without it the mod still works and just skips the GUI. To build from source, put `leivurui-<version>+26.3.jar` (built from the LeivurUI repo) in `libs/`.
 
 ## Interface (client mod)
 - **Inventory buttons**: three icon buttons to the left of the inventory window (Quick stack, Restock, Panel). Tooltips show the key and the server's range. They follow the window when the recipe book opens.

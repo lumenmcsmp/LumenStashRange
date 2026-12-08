@@ -3,14 +3,14 @@
   "id": "stashrange",
   "version": "${version}",
   "name": "StashRange",
-  "description": "Terraria-style quick stack and restock: one keypress, the server moves items between you and chests in a big radius. No menus, no per-chest round trips.\n\nReport issues to: https://github.com/LeivurGargiulo/StashRange/issues",
+  "description": "Terraria-style quick stack and restock: one keypress, the server moves items between you and chests in a big radius. No menus, no per-chest round trips.\n\nReport issues to: https://github.com/lumenmcsmp/StashRange/issues",
   "authors": [
-    "LeivurGargiulo"
+    "LumenMC"
   ],
   "contact": {
-    "homepage": "https://github.com/LeivurGargiulo/StashRange",
-    "sources": "https://github.com/LeivurGargiulo/StashRange",
-    "issues": "https://github.com/LeivurGargiulo/StashRange/issues"
+    "homepage": "https://github.com/lumenmcsmp/StashRange",
+    "sources": "https://github.com/lumenmcsmp/StashRange",
+    "issues": "https://github.com/lumenmcsmp/StashRange/issues"
   },
   "license": "MIT",
   "environment": "*",
